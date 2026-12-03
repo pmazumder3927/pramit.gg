@@ -4,52 +4,44 @@ my personal blog/journal/whatever
 
 https://www.pramit.gg/post/why-i-bothered
 
-## Tech Stack
+## Stack
 
-- **Frontend**: Next.js 14 (App Router), TypeScript, Tailwind CSS
-- **Animations**: Framer Motion
-- **Backend**: Supabase (Database, Auth, Storage)
-- **Media**: React Player (YouTube, SoundCloud embeds), MP4 video uploads
-- **Music**: Spotify Web API integration
-- **Hosting**: Vercel
+Next.js 16 (App Router), React 19, TypeScript, Tailwind. Supabase for posts,
+auth and storage; Spotify for the music pages; OpenAI for the nightly collage,
+the doodle captcha and the writing-room assistant; PostHog for analytics.
+Deployed on Vercel.
 
-## Features
-
-### Content Management
-- **Enhanced Markdown Editor**: Rich text editing with drag & drop support
-- **Media Uploads**: Upload images and MP4 videos (max 100MB) with automatic insertion at cursor position
-- **Math Support**: KaTeX integration for mathematical expressions
-- **Code Highlighting**: Syntax highlighting for code blocks
-
-### Media Support
-- **Images**: JPG, PNG, GIF, WebP support
-- **Videos**: MP4 format with HTML5 video player
-- **External Media**: YouTube and SoundCloud embeds
-- **Responsive Design**: Mobile-friendly upload interface
-
-## Setup
-
-### Storage Buckets
-The application requires one Supabase storage bucket:
-- `images` - for all media uploads (images and videos, max 100MB per file)
-
-The bucket should be configured with:
-- Public access enabled
-- Allowed MIME types: `image/*` and `video/mp4`
-- File size limit: 100MB
-
-### Agentic media uploads
-
-Article media belongs in Supabase Storage, not in `public/`. The browser writing
-room uses signed uploads; local tooling can publish the same media with the
-service role from the ignored `.env` file:
+## Running it
 
 ```bash
-npm run media:upload -- --collection openaim /tmp/openaim-run.mp4 /tmp/openaim-run-poster.webp
+cp .env.example .env.local   # fill in the keys
+npm install
+npm run dev                  # http://127.0.0.1:3000
 ```
 
-The command accepts images, MP4 video, and HTML under 100MB. It writes immutable,
-content-addressed objects below `images/uploads/<collection>/`, sets a one-year
-cache lifetime, and prints the public URL plus ready-to-paste Markdown. Repeating
-the same upload reuses the existing object. Never commit the service role key or
-the source media.
+Posts live in Supabase, not in this repo. They are written in the owner-only
+writing room at `/write`.
+
+## Storage
+
+One public Supabase bucket, `images`, holds all article media: images, MP4 and
+HTML (plotly graphs), up to 100MB per file. The writing room uploads through
+signed URLs. From the command line:
+
+```bash
+npm run media:upload -- --collection openaim /tmp/run.mp4 /tmp/poster.webp
+```
+
+This reads the service role key from `.env`, writes content-addressed objects
+under `images/uploads/<collection>/`, and prints the public URL with
+ready-to-paste Markdown. Re-running reuses the existing object. Article media
+belongs in the bucket, not in `public/`.
+
+## Scripts
+
+- `npm run music:audio` measures how the library sounds from 30-second
+  previews (needs ffmpeg) and writes the vectors to Supabase.
+- `banner-experiments/` dry-runs and generates the nightly collage outside the
+  app (`npx tsx banner-experiments/preview-prompts.ts`).
+- `scripts/ship.sh` deploys any side project to `<name>.pramit.gg`. See
+  [docs/subdomain-deploys.md](docs/subdomain-deploys.md).
