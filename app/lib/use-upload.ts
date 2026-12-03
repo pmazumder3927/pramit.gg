@@ -28,11 +28,9 @@ export function markdownFor(file: UploadedFile): string {
     return `<video controls width="100%">\n  <source src="${file.url}" type="video/mp4">\n  Your browser does not support the video tag.\n</video>`;
   }
   if (file.isHtml) {
-    const title = file.fileName
-      .replace(/^\d+_[a-z0-9]+_/, "")
-      .replace(/\.html$/, "")
-      .replace(/_/g, " ");
-    return `\n\n<plotly-graph src="${file.url}" title="${title}" height="500px"></plotly-graph>\n\n`;
+    // title left empty for the author: the stored name is a generated
+    // `<timestamp>_<random>.html`, which says nothing a reader should see.
+    return `\n\n<plotly-graph src="${file.url}" title="" height="500px"></plotly-graph>\n\n`;
   }
   // empty alt on purpose: the room parks the caret inside the brackets so the
   // next keystrokes are the handwritten caption readers will see.
