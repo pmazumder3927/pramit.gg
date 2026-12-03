@@ -353,5 +353,3 @@ export function chaosCardStyle(seed: string | number): CSSProperties {
   const c = chaosFor(seed);
   return { transform: `rotate(${c.rotate}deg)`, ...paperTextureStyle(c.paper) };
 }
-
-export const sketchRgb = rgb;

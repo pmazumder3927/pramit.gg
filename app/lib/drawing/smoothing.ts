@@ -21,43 +21,6 @@ export function lowPass(
   };
 }
 
-// Sample a Catmull-Rom spline through (p1, p2) given context points (p0, p3).
-// Tension 0.5 gives a centripetal curve that looks natural over jittery input.
-export function catmullRom(
-  p0: DrawingPoint,
-  p1: DrawingPoint,
-  p2: DrawingPoint,
-  p3: DrawingPoint,
-  steps: number,
-): DrawingPoint[] {
-  const out: DrawingPoint[] = [];
-  for (let i = 1; i <= steps; i += 1) {
-    const t = i / steps;
-    const t2 = t * t;
-    const t3 = t2 * t;
-    const x =
-      0.5 *
-      (2 * p1.x +
-        (-p0.x + p2.x) * t +
-        (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
-        (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
-    const y =
-      0.5 *
-      (2 * p1.y +
-        (-p0.y + p2.y) * t +
-        (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
-        (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
-    const pressure = lerp(p1.p ?? 0.5, p2.p ?? 0.5, t);
-    const time = lerp(p1.t ?? 0, p2.t ?? 0, t);
-    out.push({ x, y, p: pressure, t: time });
-  }
-  return out;
-}
-
-function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
-}
-
 // Total Euclidean length of a polyline.
 export function pathLength(points: DrawingPoint[]): number {
   let length = 0;

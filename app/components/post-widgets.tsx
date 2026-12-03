@@ -46,11 +46,6 @@ export const postWidgetByTag: Record<string, FigureDef> = Object.fromEntries(
   postWidgetCatalog.map((d) => [d.tag, d]),
 );
 
-/** tagName → component, merged across all packs. */
-export const postWidgets: Record<string, ComponentType> = Object.fromEntries(
-  postWidgetCatalog.map((d) => [d.tag, d.component]),
-);
-
 /** the custom tag names, so the renderer can treat them as block-level. */
 export const postWidgetTags: string[] = postWidgetCatalog.map((d) => d.tag);
 

@@ -36,10 +36,6 @@ function getTip(brush: BrushDef, size: number, color: string): HTMLCanvasElement
   return tip;
 }
 
-export function clearTipCache() {
-  tipCache.clear();
-}
-
 export function renderStroke(
   ctx: CanvasRenderingContext2D,
   stroke: DrawingStroke,

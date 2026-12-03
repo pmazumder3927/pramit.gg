@@ -315,9 +315,3 @@ export function demandBar(value: number) {
   if (value < 0) return clamp(Math.abs(value) / 1.5);
   return clamp(value / 1.5);
 }
-
-export function effectorLabel(travelCm: number) {
-  if (travelCm < HAND_THRESHOLDS.microCm) return "micro / finger-wrist proxy";
-  if (travelCm > HAND_THRESHOLDS.armCm) return "arm-range proxy";
-  return "wrist / forearm transition";
-}

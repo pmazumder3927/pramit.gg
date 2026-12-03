@@ -53,12 +53,6 @@ export function glyphFontStack(script: GlyphScript): string {
   return `${FONT_BY_SCRIPT[script]}, serif`;
 }
 
-// The exact set of glyphs we ever render. Handy for reasoning about / subsetting
-// font coverage.
-export function allGlyphCharacters(): string {
-  return GLYPHS.map((g) => g.glyph).join("");
-}
-
 // ── Catalog ──────────────────────────────────────────────────────────────────
 //
 // Intentionally HARD with lots of variety. Every glyph was checked against the

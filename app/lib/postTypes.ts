@@ -47,29 +47,6 @@ export const POST_TYPE_FILTERS: { key: "all" | PostType; label: string }[] = [
   ...POST_TYPES.map((t) => ({ key: t, label: POST_TYPE_META[t].plural })),
 ];
 
-// Dashboard toggle-button styles, keyed by tone (active / idle states).
-export const TONE_BUTTON_STYLES: Record<
-  PostTypeTone,
-  { active: string; idle: string }
-> = {
-  orange: {
-    active: "bg-accent-orange text-pure-white border-accent-orange",
-    idle: "bg-accent-orange/10 text-accent-orange border-accent-orange/30 hover:bg-accent-orange/20",
-  },
-  rust: {
-    active: "bg-accent-rust text-pure-white border-accent-rust",
-    idle: "bg-accent-rust/10 text-accent-rust border-accent-rust/30 hover:bg-accent-rust/20",
-  },
-  purple: {
-    active: "bg-accent-purple text-pure-white border-accent-purple",
-    idle: "bg-accent-purple/10 text-accent-purple border-accent-purple/30 hover:bg-accent-purple/20",
-  },
-  ink: {
-    active: "bg-ink text-paper border-ink",
-    idle: "bg-ink/10 text-ink-soft border-ink/30 hover:bg-ink/20",
-  },
-};
-
 // text-color helper for compact lists (e.g. dashboard shelf).
 export const TONE_TEXT: Record<PostTypeTone, string> = {
   orange: "text-accent-orange",

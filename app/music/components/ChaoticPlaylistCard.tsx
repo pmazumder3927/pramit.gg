@@ -4,7 +4,7 @@ import { memo, useState, useMemo } from "react";
 import { motion } from "motion/react";
 import Image from "next/image";
 import { generateChaoticStyle, seededRandom, hexToRgb } from "../lib/chaotic-styles";
-import { useAlbumColor } from "../lib/use-album-color";
+import { useAlbumColor } from "@/app/lib/use-album-color";
 import { Tape } from "@/app/components/sketchbook";
 import { chaosFor, paperTextureStyle } from "@/app/lib/chaos";
 

@@ -11,7 +11,6 @@
 // capture: pointerrawupdate, coalesced, medianSampleRateHz 2000
 // sens: cm360 57.15 @ 1600 dpi
 
-export const PHASES = ["reaction", "ballistic", "correction", "settle"] as const;
 export type PhaseCode = 0 | 1 | 2 | 3;
 
 export const FLICK_FIXTURE = {
