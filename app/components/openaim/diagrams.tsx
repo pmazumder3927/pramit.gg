@@ -183,8 +183,8 @@ export function SessionPlanFig() {
         <>
           fig — progressive overload made explicit: inside a themed block the
           difficulty rung ratchets up on success (×1.18) and down on fail (×0.92),
-          carrying into that axis's next block. it looks like a curated playlist —
-          it's generated for you, today.
+          carrying into that axis&apos;s next block. it looks like a curated playlist —
+          it&apos;s generated for you, today.
         </>
       }
     >

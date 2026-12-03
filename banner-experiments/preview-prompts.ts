@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 // Free dry-run of the nightly-collage "night curator" pipeline. Pulls the REAL
 // current sketch pool from Supabase, then simulates N consecutive nights and
 // prints the lens (medium x composition x mood x abstraction) + the full prompt

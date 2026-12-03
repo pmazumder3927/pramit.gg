@@ -322,7 +322,6 @@ export default function PostMarkdown({
         // scenes shouldn't spin up six documents before the reader arrives.
         iframe: (props: any) => {
           const { node, ...rest } = props;
-          // eslint-disable-next-line jsx-a11y/iframe-has-title
           return <iframe loading="lazy" {...rest} />;
         },
         "plotly-graph": (props: any) => {

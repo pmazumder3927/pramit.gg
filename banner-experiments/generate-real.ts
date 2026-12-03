@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 // Generate REAL collage images through the production "night curator" pipeline
 // against the current Supabase sketch pool, so we can eyeball the actual output.
 // Simulates N consecutive nights (date advances, prior families feed anti-repeat)

@@ -163,7 +163,6 @@ export function Sorter() {
   useEffect(() => {
     setIndex(0);
     setDone([]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   const decide = useCallback(

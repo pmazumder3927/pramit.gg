@@ -86,7 +86,7 @@ export default function CapabilityRadar() {
           fig — the real capability radar. fourteen cited demand axes, each on
           one Elo-style scale, with a baseline ghost so you can see what actually
           moved. every spoke links to its formula and citation — this is the
-          "power meter" read-out, not a single number.
+          &quot;power meter&quot; read-out, not a single number.
         </>
       }
     >
