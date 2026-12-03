@@ -195,23 +195,12 @@ export default function CollageExperience({
 
             {/* the taped polaroid-style frame */}
             <div className="relative mx-auto max-w-3xl -rotate-[0.35deg] bg-card p-3 pb-5 shadow-paper-lg sm:p-4 sm:pb-6 [border:1px_solid_rgb(var(--line))] transition-transform duration-300 hover:rotate-0">
-              {/* tape at the corners */}
+              {/* tape at the top-center */}
               <Tape
                 tone="orange"
-                rotate={-8}
-                className="-top-3 left-8 sm:left-12"
-                width={92}
-              />
-              <Tape
-                tone="purple"
-                rotate={7}
-                className="-top-3 right-8 sm:right-12"
-                width={92}
-              />
-              <PaperClip
-                className="-top-5 left-1/2 -translate-x-1/2"
-                rotate={4}
-                tone="ink"
+                rotate={-3}
+                className="-top-3 left-1/2 -translate-x-1/2"
+                width={96}
               />
 
               <div className="relative aspect-[3/2] w-full overflow-hidden border border-ink/15 bg-paper-2">

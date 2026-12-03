@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion } from "motion/react";
 import Image from "next/image";
 import { hexToRgb, adjustBrightness } from "../lib/chaotic-styles";
 import { Doodle, Stamp } from "@/app/components/sketchbook";
@@ -26,8 +26,6 @@ interface ChaoticNowPlayingProps {
   accentColor: string;
   isLoading?: boolean;
   unavailable?: boolean;
-  mouseX: ReturnType<typeof useMotionValue<number>>;
-  mouseY: ReturnType<typeof useMotionValue<number>>;
 }
 
 function formatTime(ms: number): string {
@@ -42,14 +40,7 @@ export function ChaoticNowPlaying({
   accentColor,
   isLoading = false,
   unavailable = false,
-  mouseX,
-  mouseY,
 }: ChaoticNowPlayingProps) {
-  const x = useTransform(mouseX, [0, 1], [-3, 3]);
-  const y = useTransform(mouseY, [0, 1], [-2, 2]);
-  const springX = useSpring(x, { stiffness: 100, damping: 20 });
-  const springY = useSpring(y, { stiffness: 100, damping: 20 });
-
   const rgb = hexToRgb(accentColor);
   const lighterColor = adjustBrightness(accentColor, 22);
 
@@ -81,10 +72,9 @@ export function ChaoticNowPlaying({
   return (
     <motion.div
       data-avoid-lyrics
-      initial={{ opacity: 0, y: 26, rotate: -1.2 }}
-      animate={{ opacity: 1, y: 0, rotate: -0.5 }}
-      transition={{ duration: 0.8, ease: [0.34, 1.56, 0.64, 1] }}
-      style={{ x: springX, y: springY }}
+      initial={{ opacity: 0, y: 26, rotate: -0.6 }}
+      animate={{ opacity: 1, y: 0, rotate: -0.35 }}
+      transition={{ duration: 0.7, ease: [0.22, 0.61, 0.36, 1] }}
       className="relative mx-auto mb-12 max-w-3xl md:mb-16"
     >
       {nowPlaying && (
@@ -100,18 +90,10 @@ export function ChaoticNowPlaying({
         className="relative overflow-hidden rounded-lg border border-line bg-card px-6 py-7 md:px-10 md:py-9"
         style={{ boxShadow: "var(--shadow-paper-lg)" }}
       >
-        {/* ben-day halftone dots, tinted to the album */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.045]"
-          style={{
-            backgroundImage: `radial-gradient(rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1) 1.5px, transparent 1.7px)`,
-            backgroundSize: "9px 9px",
-          }}
-        />
         {/* album-tinted corner wash */}
         <div
           className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full blur-2xl"
-          style={{ background: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.22)` }}
+          style={{ background: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.2)` }}
         />
 
         {nowPlaying ? (
@@ -131,16 +113,7 @@ export function ChaoticNowPlaying({
                     alt={nowPlaying.album}
                     fill
                     className="object-cover"
-
                     sizes="(max-width: 768px) 160px, 192px"
-                  />
-                  {/* halftone over the art for that printed-comic feel */}
-                  <div
-                    className="pointer-events-none absolute inset-0 mix-blend-multiply opacity-10"
-                    style={{
-                      backgroundImage: "radial-gradient(rgba(0,0,0,0.5) 1px, transparent 1.2px)",
-                      backgroundSize: "5px 5px",
-                    }}
                   />
                 </div>
               </motion.div>

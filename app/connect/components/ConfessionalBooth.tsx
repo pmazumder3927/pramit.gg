@@ -58,7 +58,7 @@ export default function ConfessionalBooth() {
     if (!message.trim() || isBusy) return;
 
     if (!captchaPayload || !captchaReady) {
-      setSubmitError("Finish your drawing for the council first.");
+      setSubmitError("finish the doodle first.");
       return;
     }
 
@@ -124,7 +124,7 @@ export default function ConfessionalBooth() {
           error?: string;
         } | null;
         rejectionNote =
-          data?.error ?? "the council did not accept your drawing.";
+          data?.error ?? "couldn’t quite tell what that was — try another doodle?";
         track("captcha_result", {
           passed: false,
           attempts: getCaptchaAttempts(),
@@ -133,13 +133,13 @@ export default function ConfessionalBooth() {
     } catch (error) {
       // network failure, not a verdict — deliberately no captcha_result
       console.error("Error submitting message:", error);
-      rejectionNote = "the council was unreachable. Try again.";
+      rejectionNote = "network hiccup — try sending again.";
     }
 
     await minJudgingDeadline;
 
     if (approved) {
-      setVerdictMessage(approvalNote ?? "your whisper has been recorded.");
+      setVerdictMessage(approvalNote ?? "note sent & doodle added to the wall.");
       setPhase("approve");
       // open the cache-bust window BEFORE listeners refetch on the event
       markTurtlesFresh();
@@ -210,10 +210,8 @@ export default function ConfessionalBooth() {
         transition={{ duration: 0.5, delay: 0.1 }}
         className="relative -rotate-[0.4deg] rounded-[3px] border border-line bg-card shadow-paper-lg"
       >
-        <Tape tone="purple" rotate={-3} className="-top-3 left-10" width={90} />
-        <Tape tone="orange" rotate={4} className="-top-3 right-10" width={90} />
         <PaperClip
-          className="-top-4 right-1/2 translate-x-1/2 md:right-16 md:translate-x-0"
+          className="-top-4 right-10 md:right-16"
           rotate={8}
           tone="ink"
         />

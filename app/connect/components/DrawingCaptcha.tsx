@@ -10,17 +10,6 @@ import {
   useState,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Cormorant_Garamond } from "next/font/google";
-
-// Distinctive italic serif for the council's voice. Self-contained so the
-// rest of the site keeps the Inter rhythm.
-const councilSerif = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  style: ["italic", "normal"],
-  display: "swap",
-  variable: "--font-council",
-});
 
 import {
   DRAWING_CANVAS_HEIGHT,
@@ -350,7 +339,7 @@ const DrawingCaptcha = forwardRef<DrawingCaptchaHandle, DrawingCaptchaProps>(
       setChallengeResponse(data);
     } catch (error) {
       console.error("Captcha load error:", error);
-      setLoadError("Could not summon the council. Try again.");
+      setLoadError("couldn’t load the doodle prompt. try again?");
     } finally {
       setIsLoading(false);
     }
@@ -786,9 +775,7 @@ const DrawingCaptcha = forwardRef<DrawingCaptchaHandle, DrawingCaptchaProps>(
   if (isLoading && !challengeResponse) {
     return (
       <div className="rounded-xl border-[1.4px] border-dashed border-line bg-card p-6">
-        <p
-          className={`${councilSerif.className} text-base italic text-ink-faint`}
-        >
+        <p className="font-serif text-base italic text-ink-faint">
           loading the drawing prompt…
         </p>
       </div>
@@ -825,7 +812,7 @@ const DrawingCaptcha = forwardRef<DrawingCaptchaHandle, DrawingCaptchaProps>(
             : "relative flex min-h-0 flex-col overflow-hidden rounded-xl border-[1.6px] border-line bg-card"
         }
       >
-        {/* Header — the council's request, in mystical voice */}
+        {/* Header — doodle prompt */}
         <header className="relative flex shrink-0 items-start justify-between gap-4 px-5 pb-2.5 pt-4 sm:px-6 sm:pt-5">
           {glyph ? (
             <div
@@ -841,11 +828,11 @@ const DrawingCaptcha = forwardRef<DrawingCaptchaHandle, DrawingCaptchaProps>(
                 {glyph.romanization ? `, romanized ${glyph.romanization}` : ""}.
               </span>
               <p
-                className={`${councilSerif.className} flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm italic text-ink-soft sm:text-base`}
+                className="font-serif flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm italic text-ink-soft sm:text-base"
                 style={{ fontWeight: 300 }}
               >
                 <span className="font-sans text-[10px] not-italic uppercase tracking-[0.36em] text-ink-faint">
-                  inscription {romanize(challenge.level)}
+                  trace · lvl {romanize(challenge.level)}
                 </span>
                 <span aria-hidden className="text-ink-faint/60">
                   ·
@@ -863,7 +850,7 @@ const DrawingCaptcha = forwardRef<DrawingCaptchaHandle, DrawingCaptchaProps>(
                 ) : null}
               </p>
               <h3
-                className={`${councilSerif.className} flex min-w-0 items-baseline gap-3 text-ink`}
+                className="font-serif flex min-w-0 items-baseline gap-3 text-ink"
                 style={{ fontWeight: 400 }}
               >
                 <span
@@ -884,10 +871,8 @@ const DrawingCaptcha = forwardRef<DrawingCaptchaHandle, DrawingCaptchaProps>(
                   “{glyph.meaning}”
                 </span>
               </h3>
-              <p
-                className={`${councilSerif.className} mt-0.5 text-xs italic text-ink-faint`}
-              >
-                the council remembers the original.
+              <p className="font-serif mt-0.5 text-xs italic text-ink-faint">
+                trace it or eyeball it — close enough counts.
               </p>
             </div>
           ) : (
@@ -897,21 +882,21 @@ const DrawingCaptcha = forwardRef<DrawingCaptchaHandle, DrawingCaptchaProps>(
               }`}
             >
               <p
-                className={`${councilSerif.className} flex items-center gap-2 text-sm italic text-ink-soft sm:text-base`}
+                className="font-serif flex items-center gap-2 text-sm italic text-ink-soft sm:text-base"
                 style={{ fontWeight: 300 }}
               >
                 <span className="font-sans text-[10px] not-italic uppercase tracking-[0.36em] text-ink-faint">
-                  edict {romanize(challenge.level)}
+                  prompt · lvl {romanize(challenge.level)}
                 </span>
                 <span aria-hidden className="text-ink-faint/60">
                   ·
                 </span>
                 <span className="truncate">
-                  the council implores you to draw
+                  sketch a quick
                 </span>
               </p>
               <h3
-                className={`${councilSerif.className} flex items-baseline gap-2.5 truncate text-ink`}
+                className="font-serif flex items-baseline gap-2.5 truncate text-ink"
                 style={{ fontWeight: 400 }}
               >
                 <span
@@ -1058,10 +1043,8 @@ const DrawingCaptcha = forwardRef<DrawingCaptchaHandle, DrawingCaptchaProps>(
                   ease: "easeInOut",
                 }}
               >
-                <div
-                  className={`${councilSerif.className} text-base italic tracking-wide text-ink-faint sm:text-lg`}
-                >
-                  {glyph ? "do your best" : "make your offering"}
+                <div className="font-serif text-base italic tracking-wide text-ink-faint sm:text-lg">
+                  {glyph ? "do your best" : "sketch here"}
                 </div>
               </motion.div>
             ) : null}
@@ -1131,7 +1114,7 @@ function CornerGlyph({
 function StatusSigil({ ready }: { ready: boolean }) {
   return (
     <div
-      className={`${councilSerif.className} flex items-center gap-2 rounded-full border px-3 py-1 text-xs italic backdrop-blur-md transition-colors duration-500 ${
+      className={`font-serif flex items-center gap-2 rounded-full border px-3 py-1 text-xs italic backdrop-blur-md transition-colors duration-500 ${
         ready
           ? "border-accent-orange/40 bg-accent-orange/10 text-accent-orange"
           : "border-line bg-paper-2/70 text-ink-faint"
@@ -1148,7 +1131,7 @@ function StatusSigil({ ready }: { ready: boolean }) {
           }`}
         />
       </span>
-      <span>{ready ? "ready to be judged" : "awaiting offering"}</span>
+      <span>{ready ? "ready to send" : "keep sketching"}</span>
     </div>
   );
 }

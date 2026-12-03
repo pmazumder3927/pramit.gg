@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import { timeAgo } from "@/app/lib/dates";
 import { hexToRgb } from "../lib/chaotic-styles";
-import { useAlbumColor } from "../lib/use-album-color";
+import { useAlbumColor } from "@/app/lib/use-album-color";
 import { chaosFor, paperTextureStyle, range, chance, pick } from "@/app/lib/chaos";
 import { Tape } from "@/app/components/sketchbook";
 
@@ -37,7 +37,6 @@ function formatTime(ms: number): string {
 
 // theme tokens (flip light/dark for free)
 const INK = "rgb(var(--fg))";
-const PAPER = "rgb(var(--bg))";
 const CARD = "rgb(var(--surface))";
 const LINE = "rgb(var(--line))";
 const SUB = "rgb(var(--fg-soft))";
@@ -45,14 +44,8 @@ const FAINT = "rgb(var(--fg-faint))";
 const SOFT_REST = "var(--shadow-paper)";
 const SOFT_HOVER = "var(--shadow-paper-hover)";
 
-// legible ink/cream for text sitting directly on an album-colored surface
-function onColor(hex: string): "#1b1610" | "#fbf6ea" {
-  const { r, g, b } = hexToRgb(hex);
-  return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#1b1610" : "#fbf6ea";
-}
-
 type Skin = {
-  kind: "wash" | "invert" | "brutalist" | "tint" | "notebook" | "plain";
+  kind: "tint" | "notebook" | "plain";
   bg: string;
   bgImage?: string;
   borderClass: string;
@@ -62,78 +55,71 @@ type Skin = {
   faint: string;
   shadowRest: string;
   shadowHover: string;
-  spine: boolean; // show the album-color left bar
+  spine: boolean;
   hoverAccent: string;
   artBorder: string;
   texture: boolean;
 };
 
-// Each SONG gets a stable, distinct "row skin" — this is where the variety
-// lives. Seeded by the track id so a given song always wears the same look.
+// Cohesive liner-note rows: warm paper card, subtle album-color wash, or
+// dashed notebook line. Keeps the album-colored spine without jarring full-bleed
+// neon or inverted black slabs.
 function getTrackSkin(seed: string, albumColor: string): Skin {
   const roll = range(seed, 0, 1, 11);
   const rgb = hexToRgb(albumColor);
-  const on = onColor(albumColor);
-  const isDarkOn = on === "#1b1610";
-  const onSub = isDarkOn ? "rgba(27,22,16,0.74)" : "rgba(251,246,234,0.80)";
-  const onFaint = isDarkOn ? "rgba(27,22,16,0.8)" : "rgba(251,246,234,0.85)";
 
-  // album-color wash — the whole row wears the song's color (the boldest skin)
-  if (roll < 0.17) {
+  // subtle album-color diagonal wash on warm card
+  if (roll < 0.35) {
     return {
-      kind: "wash", bg: albumColor, borderClass: "border-2",
-      borderColor: "rgba(0,0,0,0.22)", text: on, sub: onSub, faint: onFaint,
-      shadowRest: "1px 2px 0 0 rgb(var(--fg) / 0.8)",
-      shadowHover: "2px 3px 0 0 rgb(var(--fg))",
-      spine: false, hoverAccent: on, artBorder: "rgba(0,0,0,0.3)", texture: false,
-    };
-  }
-  // invert slab — dark-on-light / light-on-dark contrast pop in either theme
-  if (roll < 0.31) {
-    return {
-      kind: "invert", bg: INK, borderClass: "border", borderColor: INK,
-      text: PAPER, sub: "rgb(var(--bg) / 0.78)", faint: "rgb(var(--bg) / 0.55)",
+      kind: "tint",
+      bg: CARD,
+      bgImage: `linear-gradient(115deg, rgba(${rgb.r},${rgb.g},${rgb.b},0.14), transparent 58%)`,
+      borderClass: "border",
+      borderColor: LINE,
+      text: INK,
+      sub: SUB,
+      faint: FAINT,
       shadowRest: SOFT_REST,
       shadowHover: SOFT_HOVER,
-      spine: true, hoverAccent: albumColor, artBorder: "rgba(255,255,255,0.2)",
+      spine: true,
+      hoverAccent: albumColor,
+      artBorder: LINE,
       texture: false,
     };
   }
-  // brutalist — card surface with a hard offset shadow in the album color
-  if (roll < 0.47) {
+  // notebook — dashed liner sheet feel
+  if (roll < 0.6) {
     return {
-      kind: "brutalist", bg: CARD, borderClass: "border-2", borderColor: INK,
-      text: INK, sub: SUB, faint: FAINT,
-      shadowRest: `1px 2px 0 0 ${albumColor}`,
-      shadowHover: `2px 3px 0 0 ${albumColor}`,
-      spine: false, hoverAccent: albumColor, artBorder: LINE, texture: true,
+      kind: "notebook",
+      bg: "rgb(var(--surface-2) / 0.55)",
+      borderClass: "border border-dashed",
+      borderColor: LINE,
+      text: INK,
+      sub: SUB,
+      faint: FAINT,
+      shadowRest: "",
+      shadowHover: SOFT_HOVER,
+      spine: true,
+      hoverAccent: albumColor,
+      artBorder: LINE,
+      texture: true,
     };
   }
-  // tint — warm card with a strong diagonal album-color wash
-  if (roll < 0.65) {
-    return {
-      kind: "tint", bg: CARD,
-      bgImage: `linear-gradient(115deg, rgba(${rgb.r},${rgb.g},${rgb.b},0.24), transparent 60%, rgb(var(--accent-purple) / 0.10))`,
-      borderClass: "border", borderColor: LINE, text: INK, sub: SUB, faint: FAINT,
-      shadowRest: SOFT_REST, shadowHover: SOFT_HOVER,
-      // no paper texture here — its backgroundImage would clobber the gradient
-      spine: true, hoverAccent: albumColor, artBorder: LINE, texture: false,
-    };
-  }
-  // notebook — dashed, untextured-paper feel, no shadow
-  if (roll < 0.79) {
-    return {
-      kind: "notebook", bg: "rgb(var(--surface-2) / 0.55)",
-      borderClass: "border-2 border-dashed", borderColor: LINE,
-      text: INK, sub: SUB, faint: FAINT, shadowRest: "", shadowHover: SOFT_HOVER,
-      spine: true, hoverAccent: albumColor, artBorder: LINE, texture: true,
-    };
-  }
-  // plain — the warm baseline card
+  // plain — the warm baseline liner row
   return {
-    kind: "plain", bg: CARD, borderClass: "border", borderColor: LINE,
-    text: INK, sub: SUB, faint: FAINT, shadowRest: SOFT_REST, shadowHover: SOFT_HOVER,
-    spine: true, hoverAccent: albumColor, artBorder: LINE, texture: true,
+    kind: "plain",
+    bg: CARD,
+    borderClass: "border",
+    borderColor: LINE,
+    text: INK,
+    sub: SUB,
+    faint: FAINT,
+    shadowRest: SOFT_REST,
+    shadowHover: SOFT_HOVER,
+    spine: true,
+    hoverAccent: albumColor,
+    artBorder: LINE,
+    texture: true,
   };
 }
 
@@ -151,23 +137,20 @@ function ChaoticTrackCardImpl({
   const seed = track.id || track.title;
   const skin = useMemo(() => getTrackSkin(seed, albumColor), [seed, albumColor]);
 
-  // per-song structural variety: rotation, size, tape, number tilt
-  const { rotate, big, tape, tapeTone, numTilt } = useMemo(() => {
+  // restrained liner-note character: tiny tilt, occasional tape strip
+  const { rotate, tape, tapeTone, numTilt } = useMemo(() => {
     const ch = chaosFor(seed);
     return {
-      rotate: range(seed, -0.4, 0.4, 20),
-      big: chance(seed, 0.22, 21),
-      tape: chance(seed, 0.26, 22),
+      rotate: range(seed, -0.22, 0.22, 20),
+      tape: index % 6 === 1 && chance(seed, 0.65, 22),
       tapeTone: ch.tapeTone,
-      numTilt: pick(seed, [-5, -3, 3, 4, -4], 23),
+      numTilt: pick(seed, [-3, -2, 2, 3], 23),
     };
-  }, [seed]);
+  }, [seed, index]);
 
   const num = (index + 1).toString().padStart(2, "0");
-  const artCls = big
-    ? "h-16 w-16 md:h-[4.5rem] md:w-[4.5rem]"
-    : "h-12 w-12 md:h-14 md:w-14";
-  const titleCls = big ? "text-lg md:text-xl" : "text-base md:text-lg";
+  const artCls = "h-12 w-12 md:h-14 md:w-14";
+  const titleCls = "text-base md:text-lg";
   const numColor =
     isHovered || (isTopTrack && index < 3) ? skin.hoverAccent : skin.faint;
 
@@ -224,17 +207,15 @@ function ChaoticTrackCardImpl({
             />
           )}
 
-          {/* hover wash in album tint (skip on wash/invert where it'd muddy) */}
-          {skin.kind !== "wash" && skin.kind !== "invert" && (
-            <motion.div
-              className="pointer-events-none absolute inset-0"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: isHovered ? 0.12 : 0 }}
-              style={{
-                background: `radial-gradient(circle at 0% 50%, rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.5), transparent 60%)`,
-              }}
-            />
-          )}
+          {/* hover wash in album tint */}
+          <motion.div
+            className="pointer-events-none absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: isHovered ? 0.12 : 0 }}
+            style={{
+              background: `radial-gradient(circle at 0% 50%, rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.5), transparent 60%)`,
+            }}
+          />
 
           <div className="relative z-10 flex items-center gap-3 md:gap-4">
             {/* track number — handwritten liner-note index */}

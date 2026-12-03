@@ -506,7 +506,7 @@ export default function Verso({
                     />
                     <HandNote tone="rust" rotate={-2} className="text-base">
                       {working.title.trim()
-                        ? "hold the stamp down — let the ink take"
+                        ? "press & hold to publish"
                         : "give it a title first ✎"}
                     </HandNote>
                   </div>

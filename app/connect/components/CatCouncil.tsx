@@ -1876,7 +1876,7 @@ function CouncilCaption({
   if (verdict === "judging") {
     return (
       <p className="mt-5 font-serif text-base italic tracking-wide text-ink-soft">
-        the council is deliberating{".".repeat(dotCount)}
+        the cats are squinting at your doodle{".".repeat(dotCount)}
         <span className="opacity-0">{".".repeat(3 - dotCount)}</span>
       </p>
     );
@@ -1889,7 +1889,7 @@ function CouncilCaption({
         animate={{ opacity: 1, y: 0 }}
         className="mt-5 font-serif text-base italic tracking-wide text-accent-orange"
       >
-        the council is satisfied. {message ?? "your message has been received."}
+        approved by the cats. {message ?? "your note is on its way."}
       </motion.p>
     );
   }
@@ -1900,7 +1900,7 @@ function CouncilCaption({
       animate={{ opacity: 1, y: 0 }}
       className="mt-5 max-w-md text-center font-serif text-base italic tracking-wide text-accent-rust"
     >
-      {message ?? "the council is unconvinced."}
+      {message ?? "the cats couldn’t tell what that was."}
     </motion.p>
   );
 }

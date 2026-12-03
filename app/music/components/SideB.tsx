@@ -312,12 +312,12 @@ export default function SideB({ onClose }: { onClose?: () => void } = {}) {
               <h3 className="font-serif text-lg font-medium text-ink">
                 {stampKind === "duplicate"
                   ? "great minds"
-                  : "it’s in my hands now"}
+                  : "queued up"}
               </h3>
               <p className="mt-1 font-hand text-lg text-accent-rust">
                 {stampKind === "duplicate"
                   ? "i’ve already got this one. you’ve got taste."
-                  : "thank you for the song. i’ll hear you in it."}
+                  : "thanks for the rec — i’ll give it a spin."}
               </p>
             </motion.div>
           ) : (
@@ -346,24 +346,11 @@ export default function SideB({ onClose }: { onClose?: () => void } = {}) {
                 }
                 className="relative rounded-[3px] border border-line bg-card shadow-paper-lg"
               >
-                <Tape
-                  tone="purple"
-                  rotate={-3}
-                  className="-top-3 left-10"
-                  width={90}
-                />
-                <Tape
-                  tone="orange"
-                  rotate={4}
-                  className="-top-3 right-10"
-                  width={90}
-                />
                 <PaperClip
-                  className="-top-4 right-1/2 translate-x-1/2 md:right-16 md:translate-x-0"
+                  className="-top-4 right-10 md:right-14"
                   rotate={8}
                   tone="ink"
                 />
-                <TornEdge position="bottom" />
 
                 <div className="p-5 md:p-7">
                   {/* top strip — labels + reels */}

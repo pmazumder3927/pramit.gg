@@ -1,19 +1,10 @@
 "use client";
 
 import { useEffect, useState, useRef, useMemo } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import useSWR, { preload } from "swr";
 import { useAlbumColor, preloadColors } from "@/app/lib/use-album-color";
 import {
-  FloatingShapes,
-  ScatteredElements,
-  GradientOrbs,
   ChaoticTabs,
   ChaoticNowPlaying,
   ChaoticTrackCard,
@@ -109,29 +100,6 @@ export default function MusicClient({
   initialTopTracks,
   initialPlaylists,
 }: MusicClientProps = {}) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const mouseX = useMotionValue(0.5);
-  const mouseY = useMotionValue(0.5);
-
-  // Parallax is applied once per list (not per card): every card in a list used
-  // the same strength, so a single container transform reproduces the exact
-  // drift while running one spring instead of dozens. Hidden tabs don't paint.
-  const trackPX = useSpring(useTransform(mouseX, [0, 1], [-6, 6]), {
-    stiffness: 150,
-    damping: 20,
-  });
-  const trackPY = useSpring(useTransform(mouseY, [0, 1], [-6, 6]), {
-    stiffness: 150,
-    damping: 20,
-  });
-  const listPX = useSpring(useTransform(mouseX, [0, 1], [-10, 10]), {
-    stiffness: 100,
-    damping: 20,
-  });
-  const listPY = useSpring(useTransform(mouseY, [0, 1], [-10, 10]), {
-    stiffness: 100,
-    damping: 20,
-  });
   const [selectedTab, setSelectedTab] = useState<
     "recent" | "top" | "playlists"
   >("recent");
@@ -215,39 +183,6 @@ export default function MusicClient({
     }
   }, [recentlyPlayed, topTracks, playlists]);
 
-  // Mouse tracking
-  useEffect(() => {
-    let rafId: number;
-    let lastX = 0.5;
-    let lastY = 0.5;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (rafId) return;
-
-      rafId = requestAnimationFrame(() => {
-        if (containerRef.current) {
-          const rect = containerRef.current.getBoundingClientRect();
-          const newX = (e.clientX - rect.left) / rect.width;
-          const newY = (e.clientY - rect.top) / rect.height;
-
-          if (Math.abs(newX - lastX) > 0.01 || Math.abs(newY - lastY) > 0.01) {
-            lastX = newX;
-            lastY = newY;
-            mouseX.set(newX);
-            mouseY.set(newY);
-          }
-        }
-        rafId = 0;
-      });
-    };
-
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, [mouseX, mouseY]);
-
   useEffect(() => {
     if (showSuggest) {
       // wait for the 0.45s height animation to finish so we center the panel
@@ -283,17 +218,7 @@ export default function MusicClient({
   ];
 
   return (
-    <div
-      ref={containerRef}
-      className="min-h-screen page-reveal overflow-hidden"
-    >
-      {/* Dynamic background elements - colors change based on now playing */}
-      <div className="fixed inset-0 pointer-events-none">
-        <FloatingShapes primaryColor={nowPlayingColor} />
-        <ScatteredElements primaryColor={nowPlayingColor} />
-      </div>
-      <GradientOrbs primaryColor={nowPlayingColor} />
-
+    <div className="min-h-screen page-reveal overflow-hidden">
       <main className="relative z-10 min-h-screen">
         {/* Hero Section — the mixtape cover */}
         <motion.section
@@ -403,8 +328,6 @@ export default function MusicClient({
               isLoading={nowPlayingLoading}
               unavailable={!!nowPlayingError}
               accentColor={nowPlayingColor}
-              mouseX={mouseX}
-              mouseY={mouseY}
             />
 
             {/* Tabs */}
@@ -422,10 +345,7 @@ export default function MusicClient({
           {visitedTabs.has("recent") && (
             <div className={selectedTab === "recent" ? "" : "hidden"}>
               <SheetHeading label="the rotation" sub="recently played" />
-              <motion.div
-                className="space-y-2.5 md:space-y-3"
-                style={{ x: trackPX, y: trackPY }}
-              >
+              <div className="space-y-2.5 md:space-y-3">
                 {recentLoading && !recentlyPlayed ? (
                   <PlaceholderTrackRows />
                 ) : recentError && !recentlyPlayed ? (
@@ -448,17 +368,14 @@ export default function MusicClient({
                     )}
                   </>
                 )}
-              </motion.div>
+              </div>
             </div>
           )}
 
           {visitedTabs.has("top") && (
             <div className={selectedTab === "top" ? "" : "hidden"}>
               <SheetHeading label="heavy hitters" sub="top of the moment" />
-              <motion.div
-                className="space-y-2.5 md:space-y-3"
-                style={{ x: trackPX, y: trackPY }}
-              >
+              <div className="space-y-2.5 md:space-y-3">
                 {topLoading && !topTracks ? (
                   <PlaceholderTrackRows />
                 ) : topError && !topTracks ? (
@@ -478,7 +395,7 @@ export default function MusicClient({
                     )}
                   </>
                 )}
-              </motion.div>
+              </div>
             </div>
           )}
 
@@ -488,10 +405,7 @@ export default function MusicClient({
                 label="my playlists"
                 sub="curated by me"
               />
-              <motion.div
-                className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-[minmax(140px,auto)] md:auto-rows-[minmax(160px,auto)]"
-                style={{ x: listPX, y: listPY }}
-              >
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-[minmax(140px,auto)] md:auto-rows-[minmax(160px,auto)]">
                 {playlistsLoading && !playlists ? (
                   <PlaceholderPlaylistCells />
                 ) : playlistsError && !playlists ? (
@@ -514,7 +428,7 @@ export default function MusicClient({
                     )}
                   </>
                 )}
-              </motion.div>
+              </div>
             </div>
           )}
         </div>

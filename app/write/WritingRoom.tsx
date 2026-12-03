@@ -228,7 +228,7 @@ export default function WritingRoom({
       if (!localStorage.getItem("writing-room:ghost-intro")) {
         localStorage.setItem("writing-room:ghost-intro", "1");
         flashNote(
-          "the ghost is awake — tab takes its line, esc waves it off · you can rest it anytime"
+          "ghost on — tab to accept, esc to dismiss · toggle anytime"
         );
       }
     } catch {
@@ -402,7 +402,7 @@ export default function WritingRoom({
 
         if (res.status === 401) {
           setStatus("offline");
-          flashNote("the shelf doesn't recognize you — sign in again", [
+          flashNote("session expired — sign in again", [
             { label: "sign in", href: "/api/auth/login" },
           ]);
           return;
@@ -411,7 +411,7 @@ export default function WritingRoom({
           const data = await res.json().catch(() => ({}));
           if (data.error === "conflict" && data.post) {
             const theirs: Post = data.post;
-            flashNote("this page was inked somewhere else —", [
+            flashNote("edited on another device —", [
               {
                 label: "keep mine",
                 onClick: () => {
@@ -524,19 +524,19 @@ export default function WritingRoom({
       : 0;
     if (local.t > serverT + 1500) {
       flashNote(
-        `this device has newer ink — from ${formatDistanceToNow(local.t, {
+        `this device has a newer draft — from ${formatDistanceToNow(local.t, {
           addSuffix: true,
         })}. keep it?`,
         [
           {
-            label: "use this one",
+            label: "use local",
             onClick: () => {
               setWorking(local.working);
               setNotice(null);
             },
           },
           {
-            label: "use the shelf's",
+            label: "use server",
             onClick: () => {
               clearLocal(id);
               setNotice(null);
@@ -607,9 +607,9 @@ export default function WritingRoom({
         if (statusRef.current === "drying" || statusRef.current === "offline") {
           void flush();
         } else if (statusRef.current === "local") {
-          flashNote("saved here — 'set the page' presses it into print");
+          flashNote("saved locally — 'set the page' pushes changes live");
         } else {
-          flashNote("⌘s does nothing — it's already saved");
+          flashNote("⌘s does nothing — already saved");
         }
       } else if (mod && e.key === "Enter") {
         e.preventDefault();

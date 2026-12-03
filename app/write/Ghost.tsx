@@ -755,7 +755,7 @@ export function GhostPalette({
 
             <div className="mt-2.5 text-right">
               <HandNote tone="ink" rotate={-1} className="text-sm opacity-70">
-                the ghost drafts; you decide. nothing lands without your hand.
+                drafts stay in the margin until you insert them.
               </HandNote>
             </div>
           </div>

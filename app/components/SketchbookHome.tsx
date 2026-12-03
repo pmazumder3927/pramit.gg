@@ -19,9 +19,30 @@ import { canOptimizeImage } from "@/app/lib/optimizedHosts";
 
 // evergreen, owner-editable
 const CURRENTLY = [
-  "rebuilding this site (again)",
-  "climbing plastic",
-  "learning guitar",
+  "building openaim (2khz webgpu aim trainer)",
+  "climbing plastic & muay thai in sf",
+  "learning guitar & mandarin",
+];
+
+const SIDE_QUESTS = [
+  {
+    title: "openaim.pramit.gg",
+    href: "https://openaim.pramit.gg",
+    note: "2khz sub-tick webgpu aim trainer",
+    external: true,
+  },
+  {
+    title: "readbyripple.com",
+    href: "https://www.readbyripple.com/",
+    note: "comprehensible-input mandarin stories",
+    external: true,
+  },
+  {
+    title: "spotify vibe sorter",
+    href: "/post/i-made-tinder-for-my-playlists",
+    note: "anki srs + info-gain for liked songs",
+    external: false,
+  },
 ];
 
 // "jun '26" — same output date-fns' format(…, "MMM ''yy") gave, without the lib
@@ -239,12 +260,6 @@ function FeaturedSheet({ post }: { post: HomePost }) {
       </h2>
       {headline ? (
         <div className="relative mt-5">
-          <Tape
-            tone="purple"
-            rotate={-6}
-            className="-top-2.5 left-8 z-10"
-            width={56}
-          />
           <div className="relative aspect-[2/1] overflow-hidden rounded-lg border border-ink/15">
             {/* first image on the page (desktop LCP) — load it eagerly, and
                 let next/image resize when the host allows it */}
@@ -357,56 +372,108 @@ function PostCard({ post }: { post: HomePost }) {
   );
 }
 
-// The "also on the table" stack — the next few pages as a quick list.
-function FreshStack({ posts }: { posts: HomePost[] }) {
+// Live projects, in the right rail.
+function SideQuestsCard() {
   return (
     <div
-      className="home-stack relative rounded-lg border border-line bg-card px-5 pb-3 pt-4 shadow-paper"
+      className="home-stack relative rounded-lg border border-line bg-card px-5 pb-4 pt-4 shadow-paper"
       style={{ rotate: "0deg" }}
     >
-      <span className="inline-block -rotate-1 font-hand text-xl text-accent-rust">
-        more writing
-      </span>
+      <div className="mb-1 flex items-center justify-between">
+        <span className="inline-block -rotate-1 font-hand text-xl text-accent-rust">
+          side quests &amp; toys
+        </span>
+        <span className="font-mono text-[0.62rem] uppercase tracking-[0.18em] text-ink-faint">
+          shipped
+        </span>
+      </div>
       <ol>
-        {posts.map((post, i) => {
-          const meta = POST_TYPE_META[post.type] ?? POST_TYPE_META.note;
-          const { readingTime } = post;
-          return (
-            <li
-              key={post.id}
-              className={i > 0 ? "border-t border-dashed border-line" : ""}
+        {SIDE_QUESTS.map((q, i) => (
+          <li
+            key={q.title}
+            className={i > 0 ? "border-t border-dashed border-line" : ""}
+          >
+            <Link
+              href={q.href}
+              target={q.external ? "_blank" : undefined}
+              rel={q.external ? "noopener noreferrer" : undefined}
+              className="group block py-2.5 transition-transform duration-200 hover:translate-x-1"
             >
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-serif text-[1.02rem] font-medium leading-snug text-ink transition-colors group-hover:text-accent-rust">
+                  {q.title}
+                </span>
+                <span className="font-hand text-sm text-ink-faint group-hover:text-accent-orange">
+                  {q.external ? "↗" : "→"}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-ink-soft">{q.note}</p>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function ArchiveLedger({ posts }: { posts: HomePost[] }) {
+  const sorted = useMemo(
+    () =>
+      [...posts].sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      ),
+    [posts],
+  );
+
+  return (
+    <div
+      data-avoid-lyrics
+      className="mt-8 overflow-hidden rounded-lg border border-line bg-card shadow-paper"
+    >
+      <ol className="divide-y divide-dashed divide-line">
+        {sorted.map((post, idx) => {
+          const meta = POST_TYPE_META[post.type] ?? POST_TYPE_META.note;
+          const preview = post.description || post.previewText;
+          return (
+            <li key={post.id}>
               <Link
                 href={`/post/${post.slug}`}
-                className="group block py-3 transition-transform duration-200 hover:translate-x-1 active:translate-x-1"
+                className="group flex flex-col gap-1.5 px-5 py-4 transition-colors hover:bg-paper-2/50 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 sm:px-6"
               >
-                <span className="font-serif text-[1.05rem] font-medium leading-snug text-ink transition-colors group-hover:text-accent-rust">
-                  {post.title}
-                </span>
-                <span className="mt-1.5 flex items-baseline gap-2.5">
+                <div className="flex min-w-0 items-baseline gap-3.5">
+                  <span className="w-6 shrink-0 font-mono text-xs tabular-nums text-ink-faint">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <div className="min-w-0">
+                    <span className="font-serif text-[1.12rem] font-medium text-ink transition-colors group-hover:text-accent-rust">
+                      {post.title}
+                    </span>
+                    {preview && (
+                      <p className="mt-0.5 line-clamp-1 font-serif text-xs italic text-ink-soft">
+                        {preview}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-3 pl-9 sm:pl-0">
                   <span
                     className={`rounded-full px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.12em] ${meta.badge}`}
                   >
                     {meta.label}
                   </span>
-                  <span className="font-hand text-base text-ink-faint">
+                  <span className="w-14 text-right font-hand text-base text-ink-faint">
                     {fmtDate(post.created_at)}
                   </span>
-                  <span className="text-xs text-ink-faint">
-                    ~ {readingTime} min
+                  <span className="w-14 text-right font-mono text-[0.7rem] text-ink-faint">
+                    ~{post.readingTime}m
                   </span>
-                </span>
+                </div>
               </Link>
             </li>
           );
         })}
       </ol>
-      <a
-        href="#feed"
-        className="mb-1 inline-block font-hand text-lg text-accent-purple transition-transform duration-200 hover:translate-x-1"
-      >
-        browse the archive ↓
-      </a>
     </div>
   );
 }
@@ -421,17 +488,22 @@ export default function SketchbookHome({
   sketchCount: number;
 }) {
   const [filter, setFilter] = useState<"all" | HomePost["type"]>("all");
+  const [viewMode, setViewMode] = useState<"cards" | "ledger">("cards");
 
-  // The table seats the first six pages: one featured, two beside it,
-  // three in the rail's stack. The feed below holds the rest.
+  // Top spread: featured sheet + two companion cards on the left;
+  // music + side quests + collage in the right rail.
   const featured = posts[0];
   const pair = posts.slice(1, 3);
-  const stack = posts.slice(3, 6);
-  const rest = posts.slice(6);
+
+  const counts = useMemo(() => {
+    const c: Record<string, number> = { all: posts.length };
+    for (const p of posts) c[p.type] = (c[p.type] || 0) + 1;
+    return c;
+  }, [posts]);
 
   const shown = useMemo(
-    () => (filter === "all" ? rest : posts.filter((p) => p.type === filter)),
-    [posts, rest, filter],
+    () => (filter === "all" ? posts : posts.filter((p) => p.type === filter)),
+    [posts, filter],
   );
 
   return (
@@ -514,7 +586,7 @@ export default function SketchbookHome({
             instead of blowing the grid past the viewport */}
         <aside className="home-rail rise d2 flex min-w-0 flex-col gap-8 md:pt-4">
           <NowSpinningCard />
-          {stack.length > 0 && <FreshStack posts={stack} />}
+          <SideQuestsCard />
           <CollageCard bannerImage={bannerImage} sketchCount={sketchCount} />
         </aside>
       </section>
@@ -548,38 +620,79 @@ export default function SketchbookHome({
                 the archive
               </h2>
               <span className="font-hand text-xl -rotate-2 text-accent-purple">
-                — {posts.length} entries
+                — {shown.length} {shown.length === 1 ? "entry" : "entries"}
               </span>
             </div>
-            {/* filter chips */}
-            <div className="flex flex-wrap gap-2.5">
-              {POST_TYPE_FILTERS.map((f) => {
+            {/* filter chips + view toggle */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {POST_TYPE_FILTERS.filter(
+                (f) => f.key === "all" || (counts[f.key] ?? 0) > 0,
+              ).map((f) => {
                 const active = filter === f.key;
+                const count = counts[f.key] ?? 0;
                 return (
                   <button
                     key={f.key}
                     onClick={() => setFilter(f.key)}
                     aria-pressed={active}
                     /* before: pads the touch target to ~44px without growing the chip */
-                    className={`relative rounded-full border px-4 py-1.5 text-sm transition-all duration-200 before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] ${
+                    className={`relative rounded-full border px-3.5 py-1.5 text-sm transition-all duration-200 before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] ${
                       active
                         ? "border-ink bg-ink text-paper"
                         : "border-line text-ink-soft hover:border-ink/40 hover:text-ink"
                     }`}
                   >
                     {f.label}
+                    <span
+                      className={`ml-1.5 font-mono text-[0.7rem] ${
+                        active ? "text-paper/75" : "text-ink-faint"
+                      }`}
+                    >
+                      {count}
+                    </span>
                   </button>
                 );
               })}
+
+              <div
+                role="group"
+                aria-label="Archive layout"
+                className="ml-1 inline-flex rounded-full border border-line bg-paper-2/60 p-0.5 text-xs"
+              >
+                <button
+                  type="button"
+                  onClick={() => setViewMode("cards")}
+                  aria-pressed={viewMode === "cards"}
+                  className={`rounded-full px-3 py-1 transition-colors ${
+                    viewMode === "cards"
+                      ? "bg-ink text-paper"
+                      : "text-ink-soft hover:text-ink"
+                  }`}
+                >
+                  cards
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("ledger")}
+                  aria-pressed={viewMode === "ledger"}
+                  className={`rounded-full px-3 py-1 transition-colors ${
+                    viewMode === "ledger"
+                      ? "bg-ink text-paper"
+                      : "text-ink-soft hover:text-ink"
+                  }`}
+                >
+                  index
+                </button>
+              </div>
             </div>
           </div>
 
           {shown.length === 0 ? (
             <p className="mt-9 font-hand text-2xl text-ink-faint">
-              {filter === "all"
-                ? "that's the whole book so far ✎"
-                : "no pages of that kind yet ✎"}
+              no pages of that kind yet ✎
             </p>
+          ) : viewMode === "ledger" ? (
+            <ArchiveLedger posts={shown} />
           ) : (
             <div
               data-avoid-lyrics

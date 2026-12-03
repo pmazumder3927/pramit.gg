@@ -332,8 +332,12 @@ export default function PostContent({
             {/* Media — taped into the page */}
             {post.media_url && (
               <div className="relative mb-12 rounded-md border border-line bg-paper-2/70 p-3 shadow-paper md:mb-14">
-                <Tape tone={tone} rotate={-5} className="-top-3 left-8" />
-                <Tape tone={tone} rotate={5} className="-top-3 right-8" />
+                <Tape
+                  tone={tone}
+                  rotate={-3}
+                  className="-top-3 left-1/2 -translate-x-1/2"
+                  width={88}
+                />
                 {isAudio ? (
                   <ReactPlayer
                     url={post.media_url}
