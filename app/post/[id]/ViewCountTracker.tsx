@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Increments the view count exactly once per page load and returns the live
- * count. Kept as a hook so the number can be displayed in more than one place
- * (header on mobile, margin on desktop) without firing the increment twice.
+ * Reports the read once per page load and returns the live count. Whether it
+ * counts is the server's call: one per visitor per post per day, never the
+ * owner or a crawler. Kept as a hook so the number can be displayed in more
+ * than one place (header on mobile, margin on desktop) without reporting twice.
  */
 export function useViewCount(
   postId: string,
