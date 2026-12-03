@@ -1,11 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Enable React Strict Mode for better development experience
-  reactStrictMode: true,
-
-  // Optimize images
   images: {
-    // Use remotePatterns instead of deprecated domains
     remotePatterns: [
       {
         protocol: "https",
@@ -38,16 +33,12 @@ const nextConfig = {
         pathname: "/**",
       },
     ],
-    // Optimize image formats
     formats: ["image/avif", "image/webp"],
-    // Reduce image sizes for faster loading
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256],
   },
 
-  // Enable experimental features for better performance
   experimental: {
-    // Optimize package imports for smaller bundles
     optimizePackageImports: [
       "motion",
       "date-fns",
@@ -61,12 +52,6 @@ const nextConfig = {
     ],
   },
 
-  // Compress responses
-  compress: true,
-
-  // Generate ETags for caching
-  generateEtags: true,
-
   // Old URLs still indexed by search engines from previous site versions
   async redirects() {
     return [
@@ -78,7 +63,6 @@ const nextConfig = {
     ];
   },
 
-  // Power headers for security and caching
   async headers() {
     return [
       {
@@ -99,7 +83,6 @@ const nextConfig = {
         ],
       },
       {
-        // Cache static assets aggressively
         source: "/(.*)\\.(ico|png|jpg|jpeg|gif|webp|svg|woff|woff2)",
         headers: [
           {
