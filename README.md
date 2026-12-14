@@ -1,5 +1,7 @@
 # pramit.gg
 
+[![pramit.gg home page](docs/img/home.png)](https://pramit.gg)
+
 my personal blog/journal/whatever
 
 https://www.pramit.gg/post/why-i-bothered
